@@ -9,12 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #dc2626;       /* Crimson Red */
+      --primary: #dc2626;
       --primary-hover: #b91c1c;
       --primary-glow: rgba(220, 38, 38, 0.35);
-      --secondary: #991b1b;     /* Deep Dark Red */
-      --bg: #050505;            /* Pure Dark */
-      --surface: #111111;       /* Card Dark */
+      --secondary: #991b1b;
+      --bg: #050505;
+      --surface: #111111;
       --surface-2: #18181b;
       --text: #f8fafc;
       --muted: #a1a1aa;
@@ -99,57 +99,87 @@
       color: #71717a !important;
     }
 
-    /* ========== SLOW-MOTION INTRO SPLASH SCREEN ========== */
+    /* ========== TRENDING CINEMATIC INTRO (NO SKIP BUTTON) ========== */
     #introSplash {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, rgba(185, 28, 28, 0.42) 0%, #050505 68%);
+      background: #030303;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s;
+      overflow: hidden;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
+    }
+    #introSplash::before {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220,38,38,0.45) 0%, rgba(153,27,27,0.18) 45%, transparent 72%);
+      filter: blur(28px);
+      animation: auraBreath 2.6s ease-in-out infinite alternate;
     }
     #introSplash.hide-intro {
       opacity: 0;
+      transform: scale(1.06);
       visibility: hidden;
       pointer-events: none;
     }
-    @keyframes introLogoReveal {
-      0% { opacity: 0; transform: scale(0.65); filter: blur(10px); }
-      60% { opacity: 1; transform: scale(1.04); filter: blur(0px); }
-      100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+    @keyframes auraBreath {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.25); opacity: 1; }
     }
-    @keyframes introTitleSlow {
-      0% { opacity: 0; transform: translateY(24px); letter-spacing: 0.25em; }
-      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.06em; }
+    @keyframes emblemPop {
+      0% { opacity: 0; transform: scale(0.55) translateY(18px); filter: blur(12px); }
+      55% { opacity: 1; transform: scale(1.06) translateY(-2px); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
     }
-    @keyframes introPulseRing {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      100% { transform: scale(1.45); opacity: 0; }
+    @keyframes kineticShimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes introLineLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      100% { transform: scale(1.65); opacity: 0; }
     }
     .intro-logo-wrap {
       position: relative;
-      animation: introLogoReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 2;
+      animation: emblemPop 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .intro-ring {
       position: absolute;
-      inset: -12px;
+      inset: -14px;
       border-radius: 9999px;
-      border: 2px solid rgba(239, 68, 68, 0.65);
-      animation: introPulseRing 2s ease-out infinite;
+      border: 1.5px solid rgba(239, 68, 68, 0.75);
+      animation: ringExpand 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
-    .intro-title {
-      animation: introTitleSlow 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    .intro-shimmer-title {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, #ffffff 0%, #ef4444 35%, #ffffff 55%, #dc2626 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: kineticShimmer 2.4s linear infinite, slowFadeUp 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
     }
-    .intro-sub {
-      animation: introTitleSlow 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+    .intro-progress-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #7f1d1d, #ef4444, #ffffff);
+      animation: introLineLoad 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* ========== SLOW-MOTION PAGE ANIMATIONS ========== */
+    /* ========== SCROLL-TRIGGERED SLOW-MOTION ANIMATIONS ========== */
     @keyframes slowFadeUp {
-      0% { opacity: 0; transform: translateY(26px); }
+      0% { opacity: 0; transform: translateY(28px); }
       100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes slowSlideText {
@@ -157,10 +187,44 @@
       100% { opacity: 1; transform: translateX(0); }
     }
     .animate-slow-up {
-      animation: slowFadeUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: slowFadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .animate-slow-text {
-      animation: slowSlideText 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: slowSlideText 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(30px) scale(0.98);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ========== HORIZONTAL AUTO-SLIDING BANNER CAROUSEL ========== */
+    .carousel-track {
+      display: flex;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+    }
+    .carousel-bar {
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.4s ease;
+      width: 8px;
+      cursor: pointer;
+    }
+    .carousel-bar.active {
+      width: 28px;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary-glow);
     }
 
     .product-grid-3 {
@@ -186,19 +250,18 @@
 </head>
 <body data-theme="default">
 
-  <!-- CINEMATIC SLOW-MOTION INTRO SCREEN (AUTO-SYNCED WITH ADMIN LOGO & NAME) -->
+  <!-- TRENDING CINEMATIC INTRO SPLASH (AUTO-SYNCED WITH ADMIN LOGO & NAME, NO SKIP BUTTON) -->
   <div id="introSplash">
-    <div class="intro-logo-wrap mb-5">
+    <div class="intro-logo-wrap mb-6">
       <div class="intro-ring"></div>
-      <img id="introLogoImg" src="" alt="Logo" class="w-24 h-24 rounded-full object-cover border-2 border-red-500 shadow-[0_0_40px_rgba(220,38,38,0.6)] hidden" />
-      <div id="introLogoFallback" class="w-24 h-24 rounded-full flex items-center justify-center text-white font-black text-3xl border-2 border-red-500 shadow-[0_0_40px_rgba(220,38,38,0.6)]" style="background: linear-gradient(135deg,#dc2626,#450a0a);">NS</div>
+      <img id="introLogoImg" src="" alt="Logo" class="w-24 h-24 rounded-full object-cover border-2 border-red-500/80 shadow-[0_0_50px_rgba(220,38,38,0.65)] hidden" />
+      <div id="introLogoFallback" class="w-24 h-24 rounded-full flex items-center justify-center text-white font-black text-3xl border-2 border-red-500/80 shadow-[0_0_50px_rgba(220,38,38,0.65)]" style="background: linear-gradient(135deg,#dc2626,#450a0a);">NS</div>
     </div>
-    <h1 id="introStoreName" class="intro-title text-2xl sm:text-4xl font-black text-gradient text-center px-4">NELLIKUZHY STORE</h1>
-    <p class="intro-sub text-xs text-zinc-400 tracking-widest uppercase mt-2">Official Online Store</p>
-    <div class="mt-8 w-36 h-1 bg-zinc-800 rounded-full overflow-hidden">
-      <div class="h-full bg-red-600 animate-pulse w-full"></div>
+    <h1 id="introStoreName" class="intro-shimmer-title text-2xl sm:text-4xl font-black tracking-wider text-center px-4 uppercase">NELLIKUZHY STORE</h1>
+    <p class="relative z-10 text-[11px] text-zinc-400 tracking-[0.28em] uppercase mt-2 animate-slow-up">Premium Local Delivery</p>
+    <div class="relative z-10 mt-8 w-44 h-[3px] bg-zinc-900 rounded-full overflow-hidden">
+      <div class="intro-progress-bar rounded-full"></div>
     </div>
-    <button onclick="dismissIntro()" class="mt-6 text-[11px] text-zinc-500 hover:text-white tracking-wider uppercase">Skip Intro →</button>
   </div>
 
   <!-- TOP HEADER -->
@@ -241,7 +304,7 @@
     <!-- TAB: HOME -->
     <section id="tab-home" class="space-y-3.5">
       <!-- Pincode Check Strip -->
-      <div class="card-dark rounded-xl px-3 py-2 flex items-center justify-between gap-2 animate-slow-up">
+      <div class="card-dark rounded-xl px-3 py-2 flex items-center justify-between gap-2 scroll-reveal revealed">
         <div class="flex items-center gap-2 text-xs text-zinc-300">
           <i class="fa-solid fa-location-dot text-red-500"></i>
           <span id="pincodeResult">Check delivery (4km around Nellikuzhy)</span>
@@ -252,23 +315,29 @@
         </div>
       </div>
 
-      <!-- Hero Banners (LIVE from Firestore) -->
-      <div id="bannerContainer" class="hidden space-y-2 animate-slow-up"></div>
+      <!-- AUTO-SLIDING HORIZONTAL HERO BANNER CAROUSEL (5-SECOND INTERVAL) -->
+      <div id="bannerCarouselWrap" class="hidden space-y-2 scroll-reveal revealed">
+        <div id="bannerViewport" class="relative rounded-2xl overflow-hidden border border-zinc-800 shadow-xl">
+          <div id="bannerTrack" class="carousel-track"></div>
+        </div>
+        <!-- Flipkart-style Bar Indicators -->
+        <div id="bannerDots" class="flex items-center justify-center gap-1.5 py-0.5"></div>
+      </div>
 
       <!-- Category Chips -->
-      <div id="homeCategoryChips" class="flex flex-wrap gap-1.5 animate-slow-up"></div>
+      <div id="homeCategoryChips" class="flex flex-wrap gap-1.5 scroll-reveal revealed"></div>
 
       <!-- Products Header -->
-      <div class="flex items-center justify-between pt-1">
-        <h2 class="text-base sm:text-lg font-extrabold text-gradient animate-slow-text">All Products</h2>
+      <div class="flex items-center justify-between pt-1 scroll-reveal revealed">
+        <h2 class="text-base sm:text-lg font-extrabold text-gradient">All Products</h2>
         <span id="productCountLabel" class="text-[11px] text-zinc-400 font-medium"></span>
       </div>
 
       <!-- 3-Column Vertical Scrolling Grid -->
-      <div id="homeProductGrid" class="product-grid-3 animate-slow-up"></div>
+      <div id="homeProductGrid" class="product-grid-3"></div>
 
       <!-- Footer Links & Policies -->
-      <footer class="mt-8 card-dark rounded-2xl p-5 text-center space-y-3">
+      <footer class="mt-8 card-dark rounded-2xl p-5 text-center space-y-3 scroll-reveal">
         <h3 id="footerStoreName" class="font-extrabold text-base text-gradient">NELLIKUZHY STORE</h3>
         <div class="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-red-400 font-medium">
           <button onclick="openPolicyModal('about')">About Us</button>
@@ -278,7 +347,10 @@
           <button onclick="openPolicyModal('payment')">Payment Policy</button>
           <button onclick="openPolicyModal('shipping')">Shipping Policy</button>
         </div>
-        <div class="flex justify-center gap-3 pt-1">
+        <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+          <button onclick="shareStore()" class="px-4 py-2 btn-primary text-white text-xs font-bold rounded-full flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-share-nodes text-sm"></i> Share App
+          </button>
           <a href="https://wa.me/919947703071" target="_blank" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full flex items-center gap-1.5 shadow">
             <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Support
           </a>
@@ -335,32 +407,33 @@
 
     <!-- TAB: ACCOUNT -->
     <section id="tab-account" class="hidden space-y-3 animate-slow-up">
-      <!-- Logged Out View -->
+      <!-- Logged Out View (NO OTP — Full Name + Phone OR Email + Password) -->
       <div id="authLoggedOutCard" class="card-dark rounded-2xl p-5 space-y-4 max-w-md mx-auto">
         <div class="text-center">
           <h2 class="text-xl font-extrabold text-gradient">Welcome Back</h2>
-          <p class="text-xs text-zinc-400 mt-1">Login or create an account to order & track deliveries.</p>
+          <p class="text-xs text-zinc-400 mt-1">Login with your Name & Phone or Email & Password.</p>
         </div>
-        <button onclick="googleLogin()" class="w-full py-2.5 bg-white text-slate-900 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-200 transition">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="G" /> Continue with Google
-        </button>
-        <div class="relative text-center text-xs text-zinc-500"><span>OR EMAIL</span></div>
-        <div class="space-y-2.5">
+
+        <!-- Option Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+          <button id="authTabPhoneBtn" onclick="switchAuthMode('phone')" class="py-2 rounded-lg text-xs font-bold btn-primary">Name & Phone</button>
+          <button id="authTabEmailBtn" onclick="switchAuthMode('email')" class="py-2 rounded-lg text-xs font-bold text-zinc-400">Email & Password</button>
+        </div>
+
+        <!-- MODE 1: Full Name + Phone Number (NO OTP) -->
+        <div id="authModePhone" class="space-y-2.5">
+          <input id="loginFullName" type="text" placeholder="Full Name *" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
+          <input id="loginPhoneNoOtp" type="tel" placeholder="Phone Number (10 digits) *" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
+          <button onclick="phoneNameLogin()" class="w-full py-2.5 rounded-xl font-bold text-sm btn-primary">Continue</button>
+        </div>
+
+        <!-- MODE 2: Email + Password -->
+        <div id="authModeEmail" class="hidden space-y-2.5">
           <input id="loginEmail" type="email" placeholder="Email Address" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
           <input id="loginPassword" type="password" placeholder="Password (min 6 chars)" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
           <div class="grid grid-cols-2 gap-2">
             <button onclick="emailLogin()" class="py-2.5 rounded-xl font-bold text-sm btn-primary">Sign In</button>
             <button onclick="emailRegister()" class="py-2.5 rounded-xl font-bold text-sm btn-outline">Create Account</button>
-          </div>
-        </div>
-        <div class="relative text-center text-xs text-zinc-500"><span>OR PHONE NUMBER</span></div>
-        <div class="space-y-2">
-          <input id="loginPhone" type="tel" placeholder="+91 9876543210" class="w-full px-3 py-2.5 text-sm border rounded-xl" />
-          <div id="recaptcha-container"></div>
-          <button onclick="sendPhoneOtp()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-zinc-800 hover:bg-zinc-700 text-white">Send OTP</button>
-          <div id="otpVerifyBox" class="hidden flex gap-2">
-            <input id="otpCodeInput" type="number" placeholder="Enter OTP" class="flex-1 px-3 py-2 text-sm border rounded-xl" />
-            <button onclick="verifyPhoneOtp()" class="px-4 py-2 rounded-xl text-sm font-bold btn-primary">Verify</button>
           </div>
         </div>
       </div>
@@ -400,15 +473,20 @@
           <input id="profMapLink" type="url" placeholder="Google Maps Location Link (Optional)" class="w-full px-3 py-2 text-sm border rounded-xl" />
           <button onclick="saveCustomerProfile()" class="w-full py-2.5 rounded-xl font-bold text-sm btn-primary">Save Address</button>
         </div>
+      </div>
 
-        <div class="card-dark rounded-2xl p-3 divide-y divide-zinc-800 text-sm text-zinc-200">
-          <button onclick="openPolicyModal('about')" class="w-full py-2.5 flex justify-between items-center text-left"><span>About Us</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
-          <button onclick="openPolicyModal('shipping')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Shipping Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
-          <button onclick="openPolicyModal('payment')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Payment Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
-          <button onclick="openPolicyModal('return')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Return & Refund Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
-          <button onclick="openPolicyModal('terms')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Terms & Conditions</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
-          <button onclick="openPolicyModal('privacy')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Privacy Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
-        </div>
+      <!-- Policies & Share Menu (Visible in Account tab) -->
+      <div class="card-dark rounded-2xl p-3 divide-y divide-zinc-800 text-sm text-zinc-200">
+        <button onclick="shareStore()" class="w-full py-2.5 flex justify-between items-center text-left text-red-400 font-semibold">
+          <span><i class="fa-solid fa-share-nodes mr-2"></i>Share App Link</span>
+          <i class="fa-solid fa-chevron-right text-xs text-red-400"></i>
+        </button>
+        <button onclick="openPolicyModal('about')" class="w-full py-2.5 flex justify-between items-center text-left"><span>About Us</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
+        <button onclick="openPolicyModal('shipping')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Shipping Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
+        <button onclick="openPolicyModal('payment')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Payment Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
+        <button onclick="openPolicyModal('return')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Return & Refund Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
+        <button onclick="openPolicyModal('terms')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Terms & Conditions</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
+        <button onclick="openPolicyModal('privacy')" class="w-full py-2.5 flex justify-between items-center text-left"><span>Privacy Policy</span><i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i></button>
       </div>
     </section>
   </main>
@@ -477,11 +555,26 @@
             </div>
             <input id="pVideo" type="url" placeholder="YouTube Video Link (Optional)" class="w-full px-3 py-2 text-sm border rounded-lg" />
             <textarea id="pDesc" rows="2" placeholder="Product Description" class="w-full px-3 py-2 text-sm border rounded-lg"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-              <label class="flex items-center gap-1.5"><input id="pOnline" type="checkbox" checked /> Visible Online</label>
-              <label class="flex items-center gap-1.5"><input id="pTimerOn" type="checkbox" /> Enable Offer Timer</label>
-              <input id="pTimerEnd" type="datetime-local" class="border rounded px-2 py-1 text-xs" />
+
+            <!-- OFFER TIMER: START DATE/TIME & END DATE/TIME -->
+            <div class="border border-zinc-800 rounded-xl p-2.5 bg-zinc-900/70 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                <label class="flex items-center gap-1.5 text-white"><input id="pOnline" type="checkbox" checked /> Visible Online</label>
+                <label class="flex items-center gap-1.5 text-amber-400"><input id="pTimerOn" type="checkbox" /> Enable Offer Timer</label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="text-[10px] font-bold text-emerald-400 block mb-1">Offer Start Date & Time (Optional)</label>
+                  <input id="pTimerStart" type="datetime-local" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-red-400 block mb-1">Offer End Date & Time</label>
+                  <input id="pTimerEnd" type="datetime-local" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
+                </div>
+              </div>
+              <p class="text-[10px] text-zinc-500">24-hour offer: set only End Date & Time. Multi-day festival offer (e.g. Christmas/New Year): set both Start & End.</p>
             </div>
+
             <button onclick="saveProduct()" class="w-full py-2.5 rounded-xl font-bold text-sm btn-primary">Save Product</button>
           </div>
           <div id="adminProductsList" class="space-y-2"></div>
@@ -490,7 +583,7 @@
         <!-- Banners -->
         <div id="adm-banners" class="hidden space-y-3">
           <div class="border border-zinc-800 rounded-xl p-3 bg-zinc-950 space-y-2">
-            <h3 class="font-bold text-sm text-white">Add Hero Banner</h3>
+            <h3 class="font-bold text-sm text-white">Add Auto-Sliding Banner (5s Carousel)</h3>
             <input id="bImgFile" type="file" accept="image/*" class="block w-full text-xs" onchange="compressImageInput(this, 'bImgData')" />
             <input id="bImgUrl" type="url" placeholder="Or Banner Image URL" class="w-full px-3 py-2 text-xs border rounded-lg" />
             <input type="hidden" id="bImgData" />
@@ -500,11 +593,11 @@
           <div id="adminBannersList" class="space-y-2"></div>
         </div>
 
-        <!-- Settings: Logo auto-updates BOTH Header & Intro Splash -->
+        <!-- Settings -->
         <div id="adm-settings" class="hidden space-y-3">
           <div class="border border-zinc-800 rounded-xl p-3 space-y-2.5 bg-zinc-950">
             <h3 class="font-bold text-sm text-white">Store Branding & Theme</h3>
-            <p class="text-[11px] text-red-400">Changing the Logo or Store Name here automatically updates the opening Intro Animation too!</p>
+            <p class="text-[11px] text-red-400">Changing Logo or Store Name here automatically updates the opening Intro Animation too!</p>
             <input id="setStoreName" type="text" placeholder="Store Name" class="w-full px-3 py-2 text-sm border rounded-lg" />
             <div>
               <label class="text-xs font-semibold text-zinc-400">Upload Store Logo (Updates Intro + Header)</label>
@@ -656,9 +749,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, signOut, onAuthStateChanged,
-      RecaptchaVerifier, signInWithPhoneNumber
+      getAuth, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
@@ -679,18 +771,46 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // SUPER ADMINS
+    const APP_SHARE_URL = 'https://nellikuzhy-store.vercel.app/';
     const SUPER_ADMIN_EMAILS = ['cmasharaf786@gmail.com', 'muhammedadhilca2007@gmail.com'];
     const SUPER_ADMIN_PHONES = ['9947703071', '9778197726', '+919947703071', '+919778197726'];
     const STORE_WHATSAPP = '919947703071';
 
-    // INTRO SPLASH DISMISS
-    window.dismissIntro = () => {
+    // AUTO-DISMISS CINEMATIC INTRO (NO SKIP BUTTON)
+    setTimeout(() => {
       document.getElementById('introSplash').classList.add('hide-intro');
-    };
-    setTimeout(() => { window.dismissIntro(); }, 3000);
+    }, 2600);
 
-    // DEFAULT POLICIES (₹600 -> ₹500)
+    // SCROLL-TRIGGERED SLOW-MOTION OBSERVER
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    function observeReveals() {
+      document.querySelectorAll('.scroll-reveal:not(.revealed)').forEach(el => revealObserver.observe(el));
+    }
+
+    // SHARE STORE LINK
+    window.shareStore = async () => {
+      const shareText = `Check out ${storeSettings.name} — Free delivery above ₹500 around Nellikuzhy!\n${APP_SHARE_URL}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: storeSettings.name, text: shareText, url: APP_SHARE_URL });
+          return;
+        } catch (e) {}
+      }
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(APP_SHARE_URL); } catch (e) {}
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+    };
+
+    // DEFAULT POLICIES (₹500)
     const DEFAULT_POLICIES = {
       about: 'നെല്ലിക്കുഴി സ്റ്റോർ (Nellikuzhy Store) - മികച്ച ഉൽപ്പന്നങ്ങൾ ഏറ്റവും വേഗത്തിലും വിശ്വസ്തമായും നിങ്ങളുടെ വീട്ടിലെത്തിക്കുന്നു.',
       privacy: 'ഉപഭോക്താക്കളുടെ സ്വകാര്യതയ്ക്ക് ഞങ്ങൾ വലിയ പ്രാധാന്യം നൽകുന്നു. ഓർഡറുകൾ കൃത്യമായി എത്തിക്കുന്നതിനും നിങ്ങളുമായി ബന്ധപ്പെടുന്നതിനും വേണ്ടി മാത്രമാണ് നിങ്ങളുടെ പേര്, വിലാസം, ഫോൺ നമ്പർ തുടങ്ങിയ വിവരങ്ങൾ ഞങ്ങൾ ശേഖരിക്കുന്നത്. നിങ്ങളുടെ വ്യക്തിഗത വിവരങ്ങൾ സുരക്ഷിതമായി സൂക്ഷിക്കുന്നതും, യാതൊരു കാരണവശാലും മറ്റ് ഏജൻസികൾക്കോ മൂന്നാം കക്ഷികൾക്കോ കൈമാറുന്നതുമല്ല.',
@@ -700,11 +820,13 @@
       shipping: 'നെല്ലിക്കുഴി ടൗണിൽ നിന്നും 4 കിലോമീറ്റർ ചുറ്റളവിൽ മാത്രമാണ് ഡെലിവറി ഉണ്ടായിരിക്കുക.\nഡെലിവറി നിരക്കുകൾ:\n₹500-ന് മുകളിലുള്ള എല്ലാ ഓർഡറുകൾക്കും ഡെലിവറി പൂർണ്ണമായും സൗജന്യമാണ്.\n₹500-ൽ താഴെയുള്ള ഓർഡറുകൾക്ക് ₹10 ഡെലിവറി ചാർജ് ഈടാക്കുന്നതാണ്.\nഡെലിവറി സമയം: ഓർഡർ ലഭിച്ച ശേഷം എത്രയും വേഗം സാധനങ്ങൾ നിങ്ങളുടെ വിലാസത്തിൽ നേരിട്ട് എത്തിക്കുന്നതാണ്.'
     };
 
-    let currentUser = null;
+    let currentUser = null; // Firebase user or { uid, displayName, phoneNumber, email, isLocalPhone:true }
     let userRole = 'customer';
     let customerProfile = {};
     let products = [];
     let banners = [];
+    let bannerIndex = 0;
+    let bannerTimer = null;
     let staffList = [];
     let deliveryBoys = [];
     let storeSettings = { name: 'NELLIKUZHY STORE', logo: '', theme: 'default' };
@@ -715,7 +837,6 @@
     let confirmingOrderId = null;
     let selectedSlotText = '2 - 3 days';
     let knownOrderCount = null;
-    let confirmationResultPhone = null;
 
     function playOrderSound() {
       try {
@@ -740,12 +861,12 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxW = 600;
+          const maxW = 800;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          document.getElementById(targetHiddenId).value = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById(targetHiddenId).value = canvas.toDataURL('image/jpeg', 0.78);
         };
         img.src = e.target.result;
       };
@@ -756,17 +877,23 @@
       ['home', 'categories', 'orders', 'cart', 'account'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          btn.className = 'nav-btn flex flex-col items-center gap-0.5 text-[11px] font-semibold text-red-500';
-        } else {
-          btn.className = 'nav-btn flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-500';
-        }
+        btn.className = t === tab
+          ? 'nav-btn flex flex-col items-center gap-0.5 text-[11px] font-semibold text-red-500'
+          : 'nav-btn flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-500';
       });
       document.getElementById('searchBarWrap').classList.toggle('hidden', tab !== 'home');
       if (tab === 'categories') renderCategoriesTab();
       if (tab === 'cart') renderCart();
       if (tab === 'orders') loadOrders();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(observeReveals, 80);
+    };
+
+    window.switchAuthMode = (mode) => {
+      document.getElementById('authModePhone').classList.toggle('hidden', mode !== 'phone');
+      document.getElementById('authModeEmail').classList.toggle('hidden', mode !== 'email');
+      document.getElementById('authTabPhoneBtn').className = mode === 'phone' ? 'py-2 rounded-lg text-xs font-bold btn-primary' : 'py-2 rounded-lg text-xs font-bold text-zinc-400';
+      document.getElementById('authTabEmailBtn').className = mode === 'email' ? 'py-2 rounded-lg text-xs font-bold btn-primary' : 'py-2 rounded-lg text-xs font-bold text-zinc-400';
     };
 
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
@@ -800,8 +927,8 @@
       }
     };
 
-    // AUTH
-    onAuthStateChanged(auth, async (user) => {
+    // APPLY AUTH STATE (SHARED FOR BOTH EMAIL & NO-OTP NAME+PHONE)
+    async function applyLoggedInUser(user) {
       currentUser = user;
       if (!user) {
         userRole = 'customer';
@@ -814,14 +941,14 @@
       document.getElementById('authLoggedInCard').classList.remove('hidden');
 
       const email = (user.email || '').toLowerCase();
-      const phone = user.phoneNumber || '';
-      const cleanPhone = phone.replace('+91', '');
+      const phone = String(user.phoneNumber || '');
+      const cleanPhone = phone.replace(/\D/g, '').slice(-10);
 
       if (SUPER_ADMIN_EMAILS.includes(email) || SUPER_ADMIN_PHONES.includes(phone) || SUPER_ADMIN_PHONES.includes(cleanPhone)) {
         userRole = 'superadmin';
-      } else if (staffList.some(s => (s.email && s.email.toLowerCase() === email) || (s.phone && phone.includes(s.phone)))) {
+      } else if (staffList.some(s => (s.email && s.email.toLowerCase() === email) || (s.phone && cleanPhone && s.phone.includes(cleanPhone)))) {
         userRole = 'staff';
-      } else if (deliveryBoys.some(d => d.phone && phone.includes(d.phone))) {
+      } else if (deliveryBoys.some(d => d.phone && cleanPhone && d.phone.includes(cleanPhone))) {
         userRole = 'delivery';
       } else {
         userRole = 'customer';
@@ -840,24 +967,55 @@
       document.getElementById('openStaffOrdersBtn').classList.toggle('hidden', !isStaffOrDel);
       document.getElementById('customerProfileBox').classList.toggle('hidden', isAdmin);
 
-      const profSnap = await getDoc(doc(db, 'users', user.uid));
-      if (profSnap.exists()) {
-        customerProfile = profSnap.data();
-        document.getElementById('profName').value = customerProfile.name || '';
-        document.getElementById('profPhone').value = customerProfile.phone || '';
-        document.getElementById('profWhatsapp').value = customerProfile.whatsapp || '';
-        document.getElementById('profAddress').value = customerProfile.address || '';
-        document.getElementById('profPincode').value = customerProfile.pincode || '';
-        document.getElementById('profPlace').value = customerProfile.place || '';
-        document.getElementById('profMapLink').value = customerProfile.mapLink || '';
-      }
+      try {
+        const profSnap = await getDoc(doc(db, 'users', user.uid));
+        if (profSnap.exists()) {
+          customerProfile = profSnap.data();
+          document.getElementById('profName').value = customerProfile.name || user.displayName || '';
+          document.getElementById('profPhone').value = customerProfile.phone || cleanPhone || '';
+          document.getElementById('profWhatsapp').value = customerProfile.whatsapp || '';
+          document.getElementById('profAddress').value = customerProfile.address || '';
+          document.getElementById('profPincode').value = customerProfile.pincode || '';
+          document.getElementById('profPlace').value = customerProfile.place || '';
+          document.getElementById('profMapLink').value = customerProfile.mapLink || '';
+        } else if (user.isLocalPhone) {
+          document.getElementById('profName').value = user.displayName || '';
+          document.getElementById('profPhone').value = cleanPhone || '';
+        }
+      } catch (e) {}
       if (isAdmin || userRole === 'staff') listenNewOrderAlerts();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        localStorage.removeItem('nk_phone_session');
+        applyLoggedInUser(user);
+      } else {
+        const savedPhone = localStorage.getItem('nk_phone_session');
+        if (savedPhone) applyLoggedInUser(JSON.parse(savedPhone));
+        else applyLoggedInUser(null);
+      }
     });
 
-    window.googleLogin = async () => {
-      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-      catch (e) { alert('Google login failed: ' + e.message); }
+    // NO-OTP FULL NAME + PHONE LOGIN
+    window.phoneNameLogin = async () => {
+      const name = document.getElementById('loginFullName').value.trim();
+      const rawPhone = document.getElementById('loginPhoneNoOtp').value.replace(/\D/g, '');
+      if (!name) return alert('Please enter your Full Name.');
+      if (rawPhone.length < 10) return alert('Please enter a valid 10-digit Phone Number.');
+      const clean10 = rawPhone.slice(-10);
+      const localUser = {
+        uid: 'ph_' + clean10,
+        displayName: name,
+        phoneNumber: clean10,
+        email: '',
+        isLocalPhone: true
+      };
+      localStorage.setItem('nk_phone_session', JSON.stringify(localUser));
+      await setDoc(doc(db, 'users', localUser.uid), { name, phone: clean10 }, { merge: true }).catch(() => {});
+      applyLoggedInUser(localUser);
     };
+
     window.emailLogin = async () => {
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPassword').value;
@@ -870,21 +1028,11 @@
       try { await createUserWithEmailAndPassword(auth, email, pass); }
       catch (e) { alert(e.message); }
     };
-    window.sendPhoneOtp = async () => {
-      const phone = document.getElementById('loginPhone').value.trim();
-      if (!phone.startsWith('+')) return alert('Use format +91XXXXXXXXXX');
-      try {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
-        confirmationResultPhone = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-        document.getElementById('otpVerifyBox').classList.remove('hidden');
-      } catch (e) { alert(e.message); }
+    window.logoutUser = () => {
+      localStorage.removeItem('nk_phone_session');
+      if (auth.currentUser) signOut(auth);
+      else applyLoggedInUser(null);
     };
-    window.verifyPhoneOtp = async () => {
-      const code = document.getElementById('otpCodeInput').value.trim();
-      try { await confirmationResultPhone.confirm(code); }
-      catch (e) { alert('Invalid OTP'); }
-    };
-    window.logoutUser = () => signOut(auth);
 
     window.saveCustomerProfile = async () => {
       if (!currentUser) return;
@@ -906,7 +1054,6 @@
       alert('Address saved successfully!');
     };
 
-    // SYNC LOGO & NAME EVERYWHERE (INCLUDING INTRO SPLASH)
     function applyStoreBranding(settings) {
       const name = settings.name || 'NELLIKUZHY STORE';
       document.getElementById('headerStoreName').textContent = name;
@@ -916,17 +1063,81 @@
       document.body.setAttribute('data-theme', settings.theme || 'default');
       document.getElementById('setStoreName').value = name;
       document.getElementById('setTheme').value = settings.theme || 'default';
-
       if (settings.logo) {
         document.getElementById('headerLogo').src = settings.logo;
         document.getElementById('headerLogo').classList.remove('hidden');
         document.getElementById('headerLogoFallback').classList.add('hidden');
-
-        // Auto-update Intro Splash Logo
         document.getElementById('introLogoImg').src = settings.logo;
         document.getElementById('introLogoImg').classList.remove('hidden');
         document.getElementById('introLogoFallback').classList.add('hidden');
       }
+    }
+
+    // HORIZONTAL AUTO-SLIDING BANNER CAROUSEL (5 SECONDS)
+    function renderBannerCarousel() {
+      const wrap = document.getElementById('bannerCarouselWrap');
+      const track = document.getElementById('bannerTrack');
+      const dots = document.getElementById('bannerDots');
+      if (bannerTimer) clearInterval(bannerTimer);
+      if (!banners.length) {
+        wrap.classList.add('hidden');
+        track.innerHTML = '';
+        dots.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      track.innerHTML = banners.map(b => `
+        <div class="carousel-slide relative">
+          <img src="${b.img}" alt="${b.title || ''}" class="w-full h-40 sm:h-52 object-cover block" />
+          ${b.title ? `<div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 text-white font-bold text-sm">${b.title}</div>` : ''}
+        </div>
+      `).join('');
+
+      if (bannerIndex >= banners.length) bannerIndex = 0;
+      dots.innerHTML = banners.length > 1
+        ? banners.map((_, i) => `<button onclick="goToBanner(${i})" class="carousel-bar ${i === bannerIndex ? 'active' : ''}" aria-label="Banner ${i + 1}"></button>`).join('')
+        : '';
+      updateCarouselPosition();
+
+      if (banners.length > 1) {
+        bannerTimer = setInterval(() => {
+          bannerIndex = (bannerIndex + 1) % banners.length;
+          updateCarouselPosition();
+        }, 5000);
+      }
+    }
+
+    window.goToBanner = (idx) => {
+      bannerIndex = idx;
+      updateCarouselPosition();
+      if (bannerTimer) {
+        clearInterval(bannerTimer);
+        bannerTimer = setInterval(() => {
+          bannerIndex = (bannerIndex + 1) % banners.length;
+          updateCarouselPosition();
+        }, 5000);
+      }
+    };
+
+    function updateCarouselPosition() {
+      const track = document.getElementById('bannerTrack');
+      if (track) track.style.transform = `translateX(-${bannerIndex * 100}%)`;
+      document.querySelectorAll('#bannerDots .carousel-bar').forEach((d, i) => {
+        d.classList.toggle('active', i === bannerIndex);
+      });
+    }
+
+    // Touch Swipe Support for Banner Carousel
+    let touchStartX = 0;
+    const bv = document.getElementById('bannerViewport');
+    if (bv) {
+      bv.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      bv.addEventListener('touchend', (e) => {
+        if (banners.length <= 1) return;
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (diff < -40) window.goToBanner((bannerIndex + 1) % banners.length);
+        else if (diff > 40) window.goToBanner((bannerIndex - 1 + banners.length) % banners.length);
+      }, { passive: true });
     }
 
     async function initLiveData() {
@@ -958,15 +1169,7 @@
 
       onSnapshot(collection(db, 'banners'), (snap) => {
         banners = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const c = document.getElementById('bannerContainer');
-        if (!banners.length) { c.classList.add('hidden'); c.innerHTML = ''; return; }
-        c.classList.remove('hidden');
-        c.innerHTML = banners.map(b => `
-          <div class="relative rounded-2xl overflow-hidden border border-zinc-800 shadow-lg">
-            <img src="${b.img}" alt="${b.title || ''}" class="w-full h-36 sm:h-48 object-cover" />
-            ${b.title ? `<div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 to-transparent p-3 text-white font-bold text-sm">${b.title}</div>` : ''}
-          </div>
-        `).join('');
+        renderBannerCarousel();
         renderAdminLists();
       });
 
@@ -978,6 +1181,7 @@
       });
 
       updateBadges();
+      observeReveals();
     }
 
     function listenNewOrderAlerts() {
@@ -1010,16 +1214,19 @@
         </div>`;
         return;
       }
-      grid.innerHTML = online.map(p => productCardHtml(p)).join('');
+      grid.innerHTML = online.map((p, i) => productCardHtml(p, i)).join('');
+      setTimeout(observeReveals, 60);
     };
 
-    function productCardHtml(p) {
+    function productCardHtml(p, idx = 0) {
       const disc = (p.mrp && p.mrp > p.price) ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
       const inWish = wishlist.includes(p.id);
       const out = (p.stock ?? 0) <= 0;
-      const timerHtml = (p.timerOn && p.timerEnd) ? `<div class="text-[9px] font-bold text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1 py-0.5 rounded mt-1 text-center countdown-el" data-end="${p.timerEnd}"><i class="fa-regular fa-clock mr-0.5"></i>--:--:--</div>` : '';
+      const timerHtml = (p.timerOn && (p.timerStart || p.timerEnd))
+        ? `<div class="text-[9px] font-bold text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1 py-0.5 rounded mt-1 text-center countdown-el" data-start="${p.timerStart || ''}" data-end="${p.timerEnd || ''}"><i class="fa-regular fa-clock mr-0.5"></i>--:--:--</div>`
+        : '';
       return `
-        <div class="card-dark rounded-xl p-1.5 flex flex-col justify-between shadow-lg">
+        <div class="card-dark rounded-xl p-1.5 flex flex-col justify-between shadow-lg scroll-reveal" style="transition-delay:${Math.min(idx % 3, 2) * 80}ms">
           <div>
             <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 cursor-pointer" onclick="openProductModal('${p.id}')">
               ${p.img ? `<img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-zinc-700"><i class="fa-solid fa-image text-2xl"></i></div>`}
@@ -1045,15 +1252,30 @@
       `;
     }
 
+    function formatRemaining(ms) {
+      const days = Math.floor(ms / 86400000);
+      const h = String(Math.floor((ms % 86400000) / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+      return days > 0 ? `${days}d ${h}:${m}:${s}` : `${h}:${m}:${s}`;
+    }
+
     setInterval(() => {
+      const now = Date.now();
       document.querySelectorAll('.countdown-el').forEach(el => {
-        const end = new Date(el.dataset.end).getTime();
-        const diff = end - Date.now();
-        if (diff <= 0) { el.textContent = 'Offer Ended'; return; }
-        const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-        el.innerHTML = `<i class="fa-regular fa-clock mr-0.5"></i>${h}:${m}:${s}`;
+        const start = el.dataset.start ? new Date(el.dataset.start).getTime() : 0;
+        const end = el.dataset.end ? new Date(el.dataset.end).getTime() : 0;
+        if (start && now < start) {
+          el.className = 'text-[9px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1 py-0.5 rounded mt-1 text-center countdown-el';
+          el.innerHTML = `<i class="fa-regular fa-clock mr-0.5"></i>Starts in ${formatRemaining(start - now)}`;
+          return;
+        }
+        if (end) {
+          const diff = end - now;
+          if (diff <= 0) { el.textContent = 'Offer Ended'; return; }
+          el.className = 'text-[9px] font-bold text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1 py-0.5 rounded mt-1 text-center countdown-el';
+          el.innerHTML = `<i class="fa-regular fa-clock mr-0.5"></i>Ends in ${formatRemaining(diff)}`;
+        }
       });
     }, 1000);
 
@@ -1065,8 +1287,9 @@
       `).join('');
       const filtered = online.filter(p => selectedCategory === 'All' || p.category === selectedCategory);
       document.getElementById('catalogueProductGrid').innerHTML = filtered.length
-        ? filtered.map(p => productCardHtml(p)).join('')
+        ? filtered.map((p, i) => productCardHtml(p, i)).join('')
         : '<p class="col-span-3 text-center text-xs text-zinc-500 py-8">No items in this category.</p>';
+      setTimeout(observeReveals, 60);
     };
 
     window.openProductModal = async (id) => {
@@ -1243,7 +1466,7 @@
       let list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       if (userRole === 'customer') list = list.filter(o => o.userId === currentUser.uid);
       if (userRole === 'delivery') {
-        const myPhone = (currentUser.phoneNumber || '').replace('+91', '');
+        const myPhone = String(currentUser.phoneNumber || '').replace(/\D/g, '').slice(-10);
         list = list.filter(o => o.deliveryBoyPhone && o.deliveryBoyPhone.includes(myPhone));
       }
       if (!list.length) {
@@ -1373,6 +1596,7 @@
         img: document.getElementById('pImgData').value || document.getElementById('pImgUrl').value.trim(),
         online: document.getElementById('pOnline').checked,
         timerOn: document.getElementById('pTimerOn').checked,
+        timerStart: document.getElementById('pTimerStart').value,
         timerEnd: document.getElementById('pTimerEnd').value,
         createdAt: serverTimestamp()
       };
@@ -1383,6 +1607,8 @@
       document.getElementById('pName').value = '';
       document.getElementById('pImgData').value = '';
       document.getElementById('pImgUrl').value = '';
+      document.getElementById('pTimerStart').value = '';
+      document.getElementById('pTimerEnd').value = '';
       alert('Product saved live!');
     };
     window.deleteProduct = async (id) => { if (confirm('Delete this product?')) await deleteDoc(doc(db, 'products', id)); };
